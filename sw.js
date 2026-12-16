@@ -1,7 +1,7 @@
 // オフラインでも開けるようにするための仕組み（Service Worker）。
 // ネットにつながっているときは最新のファイルを取りに行き、つながらないときは保存しておいたファイルを使う。
 // ファイルを直したら CACHE の番号を1つ上げる。
-const CACHE = "toshi-manabi-v13";
+const CACHE = "toshi-manabi-v14";
 const FILES = ["./", "index.html", "data.js", "firebase-config.js", "cloud.js", "manifest.webmanifest"];
 
 self.addEventListener("install", e => {
