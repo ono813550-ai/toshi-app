@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>投資の学び直し</title>
+<meta name="theme-color" content="#1f5f8b">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root { --main:#1f5f8b; --main-l:#e8f1f8; --ok:#2e7d4f; --ng:#c0392b; --bg:#f5f7f9; --card:#fff; --text:#222; --sub:#666; --line:#dde3e8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.7; font-size:16px; }
+  header { background:var(--main); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  header button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:8px; padding:4px 10px; font-size:14px; }
+  main { max-width:640px; margin:0 auto; padding:14px 14px 80px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  h2 { font-size:16px; margin:18px 0 8px; color:var(--main); }
+  .btn { display:block; width:100%; padding:12px; border-radius:10px; border:none; background:var(--main); color:#fff; font-size:16px; font-weight:bold; margin-top:10px; cursor:pointer; }
+  .btn.sub { background:var(--main-l); color:var(--main); }
+  .btn:disabled { opacity:.45; }
+  .row { display:flex; gap:8px; }
+  .row .btn { flex:1; }
+  .unit { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .unit:last-child { border-bottom:none; }
+  .unit .no { width:34px; font-size:13px; color:var(--sub); }
+  .unit .t { flex:1; }
+  .badge { font-size:12px; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+  .b-done { background:#e3f2e8; color:var(--ok); }
+  .b-try { background:#fff3e0; color:#b26a00; }
+  .b-new { background:var(--main-l); color:var(--main); }
+  .b-soon { background:#eee; color:#999; }
+  .unit.soon { cursor:default; color:#999; }
+  .stat { display:flex; gap:10px; text-align:center; }
+  .stat div { flex:1; background:var(--main-l); border-radius:10px; padding:8px 4px; }
+  .stat b { display:block; font-size:22px; color:var(--main); }
+  .stat span { font-size:12px; color:var(--sub); }
+  .bar { height:8px; background:#e5eaee; border-radius:4px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; background:var(--main); }
+  .chart { display:flex; align-items:flex-end; gap:6px; height:160px; margin:12px 0 4px; }
+  .chart .col { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; font-size:11px; color:var(--sub); }
+  .chart .stack { width:100%; background:#f0a35e; border-radius:3px 3px 0 0; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; }
+  .chart .stack i { display:block; background:var(--main); }
+  .lg { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 8px; vertical-align:middle; }
+  .lg-a { background:var(--main); } .lg-b { background:#f0a35e; }
+  .explain p { margin:0 0 12px; }
+  .term { border-left:4px solid var(--main); padding:4px 10px; margin:8px 0; background:var(--main-l); border-radius:0 8px 8px 0; }
+  .term b { display:block; }
+  .ex { background:#fffbe8; border:1px solid #f0e2a8; border-radius:10px; padding:10px 12px; margin:8px 0; }
+  .q { font-size:17px; font-weight:bold; margin-bottom:10px; }
+  .opt { display:block; width:100%; text-align:left; padding:12px; margin:8px 0; border-radius:10px; border:2px solid var(--line); background:#fff; font-size:16px; cursor:pointer; }
+  .opt.ok { border-color:var(--ok); background:#e8f5ec; }
+  .opt.ng { border-color:var(--ng); background:#fbeaea; }
+  input[type=text], input[type=number] { width:100%; padding:12px; font-size:18px; border-radius:10px; border:2px solid var(--line); }
+  .numrow { display:flex; align-items:center; gap:8px; }
+  .numrow span { white-space:nowrap; }
+  .fb { margin-top:12px; padding:12px; border-radius:10px; }
+  .acct { padding:12px 16px; } .muted { color:var(--sub); font-size:13px; }
+  .acct-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .btn.small { width:auto; margin:0; padding:8px 12px; font-size:14px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50; }
+  .modal .card { max-width:420px; width:100%; }
+  .fb.ok { background:#e8f5ec; } .fb.ng { background:#fbeaea; }
+  .fb b { font-size:17px; }
+  .progress { font-size:13px; color:var(--sub); margin-bottom:6px; }
+  .note { font-size:12px; color:var(--sub); text-align:center; margin-top:24px; }
+  .calc label { display:block; margin-top:10px; font-size:14px; color:var(--sub); }
+  .result-big { font-size:28px; font-weight:bold; color:var(--main); text-align:center; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { padding:6px 4px; border-bottom:1px solid var(--line); text-align:right; }
+  td:first-child, th:first-child { text-align:left; }
+</style>
+</head>
+<body>
+<header><h1 id="title">投資の学び直し</h1><button id="homeBtn" hidden>ホーム</button></header>
+<main id="view"></main>
+
+<script src="data.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+// ───────── 記録（この端末のブラウザに保存） ─────────
+// state.units[単元ID] = { best: 最高の正答率(0〜1), passed: 合格したか, tries: 回数 }
+// state.review[問題ID] = { box: 復習の段階(0〜4), due: 次に出す日(YYYY-MM-DD) }
+const KEY = "toshi-manabi-v1";
+const PASS = 0.8;                 // 8割正解で合格
+const STEPS = [1, 3, 7, 14, 30];  // 復習の間隔（日）
+let state = load();
+function load() {
+  try { return Object.assign({ units: {}, review: {}, levels: {}, updatedAt: 0 }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
+  catch { return { units: {}, review: {}, levels: {}, updatedAt: 0 }; }
+}
+function store() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
+function save() { state.updatedAt = Date.now(); store(); if (window.Cloud) Cloud.schedulePush(); }
+
+// ───────── クラウド（cloud.js）とのやりとり。英語アプリと同じ作り ─────────
+window.App = {
+  getState: () => state,
+  setState(d, uid) { state = Object.assign({ units: {}, review: {}, levels: {}, updatedAt: 0 }, d); state.syncUid = uid; store(); },
+  markSynced(uid) { state.syncUid = uid; store(); },
+  hasProgress: () => Object.keys(state.units).length > 0 || Object.keys(state.review).length > 0,
+  isHome: () => !!document.getElementById("acct") && $home.hidden,
+  rerenderHome() { if (App.isHome()) go("home"); else App.refreshAccount(); },
+  refreshAccount() { const el = document.getElementById("acct"); if (el) { el.innerHTML = accountHtml(); bindAccount(); } },
+  // 2択の確認画面（はい→true）
+  ask(msg, yes, no) {
+    return new Promise(res => {
+      const d = document.createElement("div"); d.className = "modal";
+      d.innerHTML = `<div class="card"><p>${esc(msg)}</p><button class="btn" id="ask-y">${esc(yes)}</button><button class="btn sub" id="ask-n">${esc(no)}</button></div>`;
+      document.body.appendChild(d);
+      d.querySelector("#ask-y").onclick = () => { d.remove(); res(true); };
+      d.querySelector("#ask-n").onclick = () => { d.remove(); res(false); };
+    });
+  }
+};
+function accountHtml() {
+  if (!window.FIREBASE_CONFIG) return "";
+  const C = window.Cloud;
+  if (!C || !C.ready) return `<div class="card acct muted">☁ クラウドに接続中…（つながらないときは、この端末の中だけに保存されます）</div>`;
+  const err = C.error ? `<div class="fb ng">${esc(C.error)}</div>` : "";
+  if (!C.user) return `<div class="card acct"><b>☁ Google でログイン</b><div class="muted">ログインすると記録がクラウドに保存され、スマホとパソコンで同じ記録を使えます。</div>${err}<button class="btn" id="login">Google でログイン</button></div>`;
+  const t = C.lastSync ? C.lastSync.getHours() + ":" + String(C.lastSync.getMinutes()).padStart(2, "0") : "";
+  return `<div class="card acct"><div class="acct-row"><span>☁ ${esc(C.user.displayName || C.user.email || "ログイン中")}<div class="muted">${C.busy ? "同期中…" : t ? "クラウドに保存済み（" + t + "）" : "ログイン中"}</div></span><button class="btn sub small" id="logout">ログアウト</button></div>${err}</div>`;
+}
+function bindAccount() {
+  const a = document.getElementById("login"), b = document.getElementById("logout");
+  if (a) a.onclick = () => Cloud.login();
+  if (b) b.onclick = async () => { if (await App.ask("ログアウトしますか？（この端末の記録はそのまま残ります）", "ログアウトする", "やめる")) { await Cloud.logout(); App.refreshAccount(); } };
+}
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);  // 日本時間の日付
+const addDays = n => new Date(Date.now() + 9 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
+
+// ───────── 問題の一覧（ID をつける） ─────────
+const UNITS = window.CURRICULUM;
+const QMAP = {};
+UNITS.forEach(u => (u.questions || []).forEach((q, i) => { q.id = u.id + "-" + i; q.unit = u; QMAP[q.id] = q; }));
+const ready = u => !!(u.questions && u.questions.length);
+// 画面に出す単元の番号は、並び順（1から）。ID（u01 など）は記録用なので、並びを変えても記録は消えない。
+const ORDERED = window.LEVELS.flatMap(L => UNITS.filter(u => u.level === L.id));
+const unitNo = u => String(ORDERED.indexOf(u) + 1).padStart(2, "0");
+// レベルのまとめテスト：そのレベルの全問題から LEVEL_TEST 問をランダムに出す
+const LEVEL_TEST = 10;
+const levelQuestions = lv => UNITS.filter(u => u.level === lv && ready(u)).flatMap(u => u.questions);
+// 用語集：各単元の terms を集める（同じことばが2回出たら、先の単元のものを使う）
+const GLOSSARY = [];
+ORDERED.forEach(u => (u.terms || []).forEach(([term, desc]) => { if (!GLOSSARY.some(g => g.term === term)) GLOSSARY.push({ term, desc, unit: u }); }));
+GLOSSARY.sort((a, b) => a.term.localeCompare(b.term, "ja"));
+// 今日（まだなら昨日）から、さかのぼって何日続けて学習したか
+function streak() {
+  const set = new Set(state.days || []);
+  let k = set.has(today()) ? 0 : -1, n = 0;
+  while (set.has(addDays(k - n))) n++;
+  return n;
+}
+const dueList = () => Object.keys(state.review).filter(id => QMAP[id] && state.review[id].due <= today());
+
+// 間違えたら復習の箱を最初に戻す。正解したら次の箱へ（30日の箱で正解したら卒業）
+function record(q, correct) {
+  // 学習した日を残す（連続日数の表示に使う。古い日は400日分まで）
+  state.days = state.days || [];
+  if (!state.days.includes(today())) state.days = [...state.days, today()].slice(-400);
+  const r = state.review[q.id];
+  if (!correct) state.review[q.id] = { box: 0, due: addDays(STEPS[0]) };
+  else if (r) {
+    if (r.box >= STEPS.length - 1) delete state.review[q.id];
+    else state.review[q.id] = { box: r.box + 1, due: addDays(STEPS[r.box + 1]) };
+  } else if (Q?.opt?.unit) {
+    // 単元の問題で初めて正解した問題も、忘れていないか14日後・30日後に確かめる
+    state.review[q.id] = { box: 3, due: addDays(STEPS[3]) };
+  }
+  save();
+}
+
+// ───────── 画面の切り替え ─────────
+const $view = document.getElementById("view");
+const $title = document.getElementById("title");
+const $home = document.getElementById("homeBtn");
+$home.onclick = () => go("home");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function go(name, arg) {
+  window.scrollTo(0, 0);
+  $home.hidden = name === "home";
+  ({ home, unit, quiz, calc, mistakes, settings, glossary, sizer })[name](arg);
+}
+
+function home() {
+  $title.textContent = "投資の学び直し";
+  const readyUnits = ORDERED.filter(ready);
+  const passed = readyUnits.filter(u => state.units[u.id]?.passed).length;
+  const due = dueList().length;
+  const next = readyUnits.find(u => !state.units[u.id]?.passed);
+  let h = `<div id="acct">${accountHtml()}</div><div class="card"><div class="stat">
+      <div><b>${passed}</b><span>合格した単元</span></div>
+      <div><b>${due}</b><span>今日の復習</span></div>
+      <div><b>${Object.keys(state.review).length}</b><span>復習中の問題</span></div>
+      <div><b>${streak()}</b><span>日連続</span></div></div>
+    <div class="bar"><i style="width:${(passed / UNITS.length * 100).toFixed(0)}%"></i></div>
+    <div class="progress" style="margin-top:4px">全${UNITS.length}単元中 ${passed}単元 合格（教材ができているのは${readyUnits.length}単元）</div>
+    ${due ? `<button class="btn" onclick="go('quiz',{review:true})">今日の復習をする（${due}問）</button>` : ""}
+    ${next ? `<button class="btn ${due ? "sub" : ""}" onclick="go('unit','${next.id}')">次の単元：${esc(next.title)}</button>` : ""}
+    <button class="btn sub" onclick="go('mistakes')">間違いノート</button>
+  </div>`;
+  window.LEVELS.forEach(L => {
+    h += `<h2>${esc(L.title)}</h2><div class="card">`;
+    UNITS.filter(u => u.level === L.id).forEach(u => {
+      const s = state.units[u.id], no = unitNo(u);
+      let badge;
+      if (!ready(u)) badge = `<span class="badge b-soon">準備中</span>`;
+      else if (s?.passed) badge = `<span class="badge b-done">合格 ${Math.round(s.best * 100)}%</span>`;
+      else if (s) badge = `<span class="badge b-try">あと少し ${Math.round(s.best * 100)}%</span>`;
+      else badge = `<span class="badge b-new">未学習</span>`;
+      h += `<div class="unit ${ready(u) ? "" : "soon"}" ${ready(u) ? `onclick="go('unit','${u.id}')"` : ""}><span class="no">${no}</span><span class="t">${esc(u.title)}</span>${badge}</div>`;
+    });
+    // レベルのまとめテスト（そのレベルの全問題から10問）
+    const lv = state.levels[L.id];
+    const lvBadge = lv?.passed ? `<span class="badge b-done">合格 ${Math.round(lv.best * 100)}%</span>` : lv ? `<span class="badge b-try">${Math.round(lv.best * 100)}%</span>` : `<span class="badge b-new">未受験</span>`;
+    h += `<div class="unit" onclick="go('quiz',{level:'${L.id}'})"><span class="no">✏️</span><span class="t"><b>まとめテスト</b>（このレベルから${Math.min(LEVEL_TEST, levelQuestions(L.id).length)}問）</span>${lvBadge}</div>`;
+    h += `</div>`;
+  });
+  // 道具は単元一覧の下に置く（ホームの上は学習を始めるボタンだけにする）
+  h += `<h2>道具</h2><div class="card">
+    <button class="btn sub" onclick="go('glossary')">用語集・検索（${GLOSSARY.length}語＋全単元）</button>
+    <button class="btn sub" onclick="go('calc')">積立シミュレーター</button>
+    <button class="btn sub" onclick="go('sizer')">株数の計算機（2%ルール）</button></div>
+    <button class="btn sub" onclick="go('settings')">設定・バックアップ</button>
+    <p class="note">このアプリは投資のしくみを学ぶためのものです。特定の銘柄の売り買いを勧めるものではありません。<br>制度（NISA・iDeCo・税金）の数字は2026年12月時点です。</p>`;
+  $view.innerHTML = h;
+  bindAccount();
+}
+
+function unit(id) {
+  const u = UNITS.find(x => x.id === id);
+  $title.textContent = "単元" + unitNo(u);
+  let h = `<div class="card"><h2 style="margin-top:0">${esc(u.title)}</h2><div class="explain">${u.explain.map(p => `<p>${p}</p>`).join("")}</div></div>`;
+  if (u.examples) h += `<h2>例</h2>` + u.examples.map(([a, b]) => `<div class="ex"><b>${a}</b><br>${b}</div>`).join("");
+  if (u.terms) h += `<h2>ことば</h2><div class="card">` + u.terms.map(([a, b]) => `<div class="term"><b>${a}</b>${b}</div>`).join("") + `</div>`;
+  h += `<button class="btn" onclick="go('quiz',{unit:'${id}'})">問題を解く（${u.questions.length}問・8割で合格）</button>`;
+  // 出典（どの資料で確かめたか）
+  if (u.sources || u.source_note) {
+    h += `<h2>出典</h2><div class="card" style="font-size:14px">`;
+    if (u.sources) h += `<ul style="margin:0;padding-left:20px">` + u.sources.map(([name, url]) => url ? `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a></li>` : `<li>${esc(name)}</li>`).join("") + `</ul>`;
+    if (u.source_note) h += `<div>${esc(u.source_note)}</div>`;
+    if (u.checked) h += `<div style="color:var(--sub);margin-top:6px">確認した日：${esc(u.checked)}</div>`;
+    h += `</div>`;
+  }
+  $view.innerHTML = h;
+}
+
+// ───────── 問題を解く（単元の問題 or 今日の復習） ─────────
+let Q = null;
+function quiz(opt) {
+  const list = opt.review ? dueList().map(id => QMAP[id])
+    : opt.level ? shuffle(levelQuestions(opt.level)).slice(0, LEVEL_TEST)
+    : UNITS.find(u => u.id === opt.unit).questions.slice();
+  Q = { list: shuffle(list), i: 0, ok: 0, opt, answered: false };
+  $title.textContent = opt.review ? "今日の復習" : opt.level ? window.LEVELS.find(L => L.id === opt.level).title.split("　")[0] + " まとめテスト" : "単元" + unitNo(UNITS.find(u => u.id === opt.unit)) + "の問題";
+  showQ();
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function showQ() {
+  if (Q.i >= Q.list.length) return finish();
+  const q = Q.list[Q.i];
+  Q.answered = false;
+  let h = `<div class="progress">${Q.i + 1} / ${Q.list.length}${Q.opt.review ? "　（" + esc(q.unit.title) + "）" : ""}</div><div class="card"><div class="q">${esc(q.q)}</div>`;
+  if (q.type === "choice") {
+    // 選択肢も毎回並べかえる（位置で覚えないように）
+    q._order = shuffle(q.options.map((_, i) => i));
+    h += q._order.map(i => `<button class="opt" data-i="${i}" onclick="answerChoice(${i})">${esc(q.options[i])}</button>`).join("");
+  } else {
+    h += `<div class="numrow"><input id="num" type="text" inputmode="decimal" autocomplete="off" placeholder="数字を入れる"><span>${esc(q.suffix || "")}</span></div>
+      <div id="numHint" class="progress" style="min-height:18px"></div>
+      <button class="btn" id="checkBtn" onclick="answerNumber()">答え合わせ</button>`;
+  }
+  h += `<button class="btn sub" id="skipBtn" onclick="giveUp()">わからない（答えを見る）</button><div id="fb"></div></div>`;
+  $view.innerHTML = h;
+  const n = document.getElementById("num");
+  if (n) {
+    n.focus(); n.onkeydown = e => { if (e.key === "Enter") answerNumber(); };
+    // 大きな数は、カンマ付きでどう読まれるかを下に出す（入力ミス防止）
+    n.oninput = () => { const v = parseNum(n.value); document.getElementById("numHint").textContent = v !== null && Math.abs(v) >= 1000 ? "＝ " + v.toLocaleString("ja-JP") + (Q.list[Q.i].suffix || "") : ""; };
+  }
+}
+
+// 全角数字・カンマ・「−」などを読みとって数値にする
+function parseNum(s) {
+  s = String(s).trim().replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[，,円%％万年口\s]/g, "").replace(/[−－ー―]/g, "-").replace(/^＋|^\+/, "");
+  return s === "" || isNaN(Number(s)) ? null : Number(s);
+}
+
+function answerChoice(i) {
+  if (Q.answered) return;
+  const q = Q.list[Q.i];
+  const ok = i === q.answer;
+  document.querySelectorAll(".opt").forEach(b => {
+    const bi = Number(b.dataset.i);
+    if (bi === q.answer) b.classList.add("ok");
+    else if (bi === i) b.classList.add("ng");
+    b.disabled = true;
+  });
+  judge(q, ok, q.options[q.answer]);
+}
+// 「わからない」：間違えた扱いにして、答えと解説を見せる（あてずっぽうの正解を防ぐ）
+function giveUp() {
+  if (Q.answered) return;
+  const q = Q.list[Q.i];
+  if (q.type === "choice") {
+    document.querySelectorAll(".opt").forEach(b => { if (Number(b.dataset.i) === q.answer) b.classList.add("ok"); b.disabled = true; });
+    judge(q, false, q.options[q.answer]);
+  } else {
+    document.getElementById("num").disabled = true; document.getElementById("checkBtn").remove();
+    judge(q, false, q.answer.toLocaleString("ja-JP") + (q.suffix || ""));
+  }
+}
+function answerNumber() {
+  if (Q.answered) return;
+  const q = Q.list[Q.i];
+  const v = parseNum(document.getElementById("num").value);
+  if (v === null) { document.getElementById("fb").innerHTML = `<div class="fb ng">数字を入れてください。</div>`; return; }
+  document.getElementById("num").disabled = true;
+  document.getElementById("checkBtn").remove();
+  judge(q, Math.abs(v - q.answer) <= q.tol + 1e-9, q.answer.toLocaleString("ja-JP") + (q.suffix || ""));
+}
+function judge(q, ok, correctText) {
+  Q.answered = true;
+  if (ok) Q.ok++;
+  record(q, ok);
+  document.getElementById("skipBtn")?.remove();
+  const last = Q.i + 1 >= Q.list.length;
+  // 復習・まとめテストでは、その問題の単元の説明へ飛べるようにする
+  const back = Q.opt.unit ? "" : `<div style="margin-top:6px;font-size:14px"><a href="#" onclick="go('unit','${q.unit.id}');return false">→ 単元${unitNo(q.unit)}「${esc(q.unit.title)}」の説明を読む</a></div>`;
+  document.getElementById("fb").innerHTML = `<div class="fb ${ok ? "ok" : "ng"}"><b>${ok ? "⭕ 正解" : "❌ ざんねん"}</b>
+    ${ok ? "" : `<div>正解：${esc(correctText)}</div>`}<div>${esc(q.explain)}</div>${back}</div>
+    <button class="btn" onclick="Q.i++;showQ()">${last ? "結果を見る" : "次へ"}</button>`;
+}
+
+function finish() {
+  const n = Q.list.length, rate = n ? Q.ok / n : 0;
+  let h = `<div class="card"><div class="result-big">${Q.ok} / ${n} 問 正解</div>`;
+  if (Q.opt.unit) {
+    const s = state.units[Q.opt.unit] || { best: 0, passed: false, tries: 0 };
+    s.tries++; s.best = Math.max(s.best, rate); s.passed = s.passed || rate >= PASS;
+    state.units[Q.opt.unit] = s; save();
+    h += rate >= PASS ? `<p style="text-align:center">🎉 合格です！間違えた問題は、日をあけて復習に出てきます。</p>`
+      : `<p style="text-align:center">合格は8割から。説明を読み直して、もう一度挑戦しましょう。</p>`;
+    h += `<div class="row"><button class="btn sub" onclick="go('unit','${Q.opt.unit}')">説明にもどる</button><button class="btn sub" onclick="go('quiz',{unit:'${Q.opt.unit}'})">もう一度</button></div>`;
+  } else if (Q.opt.level) {
+    const s = state.levels[Q.opt.level] || { best: 0, passed: false, tries: 0 };
+    s.tries++; s.best = Math.max(s.best, rate); s.passed = s.passed || rate >= PASS;
+    state.levels[Q.opt.level] = s; save();
+    h += rate >= PASS ? `<p style="text-align:center">🎉 このレベルは合格です！</p>`
+      : `<p style="text-align:center">合格は8割から。間違えた問題は復習に出てきます。毎回ちがう問題が出るので、もう一度挑戦しましょう。</p>`;
+    h += `<button class="btn sub" onclick="go('quiz',{level:'${Q.opt.level}'})">もう一度（別の問題）</button>`;
+  } else {
+    h += `<p style="text-align:center">正解した問題は、次はもっと間をあけて出てきます。</p>`;
+  }
+  h += `<button class="btn" onclick="go('home')">ホームへ</button></div>`;
+  $view.innerHTML = h;
+}
+
+// ───────── 用語集（全単元の「ことば」を集めて検索できるようにする） ─────────
+function glossary() {
+  $title.textContent = "用語集・検索";
+  $view.innerHTML = `<div class="card"><input id="gq" type="text" placeholder="ことばで検索（例：PER、損切り、NISA）" autocomplete="off"></div><div id="ulist"></div><div id="glist"></div>`;
+  const plain = h => h.replace(/<[^>]+>/g, "");
+  const draw = () => {
+    const k = document.getElementById("gq").value.trim().toLowerCase();
+    const hit = GLOSSARY.filter(g => !k || (g.term + g.desc).toLowerCase().includes(k));
+    // 単元の題名・説明文もまとめて検索（入力があるときだけ）
+    const uhit = k ? ORDERED.filter(u => (u.title + plain(u.explain.join(""))).toLowerCase().includes(k)) : [];
+    document.getElementById("ulist").innerHTML = uhit.length ? `<h2>単元（${uhit.length}）</h2><div class="card">` + uhit.map(u =>
+      `<div class="unit" onclick="go('unit','${u.id}')"><span class="no">${unitNo(u)}</span><span class="t">${esc(u.title)}</span></div>`).join("") + `</div><h2>ことば</h2>` : "";
+    document.getElementById("glist").innerHTML = hit.length ? `<div class="card">` + hit.map(g =>
+      `<div class="term"><b>${esc(g.term)}</b>${esc(g.desc)}<div style="font-size:12px;color:var(--sub);cursor:pointer;text-decoration:underline" onclick="go('unit','${g.unit.id}')">→ 単元${unitNo(g.unit)}「${esc(g.unit.title)}」</div></div>`).join("") + `</div>`
+      : `<div class="card">見つかりませんでした。</div>`;
+  };
+  document.getElementById("gq").oninput = draw; draw();
+}
+
+// ───────── 間違いノート（今、復習中の問題） ─────────
+function mistakes() {
+  $title.textContent = "間違いノート";
+  const ids = Object.keys(state.review).filter(id => QMAP[id]).sort((a, b) => state.review[a].due.localeCompare(state.review[b].due));
+  if (!ids.length) { $view.innerHTML = `<div class="card">間違えた問題はまだありません。</div>`; return; }
+  $view.innerHTML = ids.map(id => {
+    const q = QMAP[id], r = state.review[id];
+    const ans = q.type === "choice" ? q.options[q.answer] : q.answer.toLocaleString("ja-JP") + (q.suffix || "");
+    return `<div class="card"><div class="progress">${esc(q.unit.title)}　／　次の復習：${r.due}</div><b>${esc(q.q)}</b>
+      <div style="margin-top:6px">正解：<b>${esc(ans)}</b></div><div style="color:var(--sub);font-size:14px">${esc(q.explain)}</div></div>`;
+  }).join("");
+}
+
+// ───────── 積立シミュレーター（複利の効果を目で見る） ─────────
+function calc() {
+  $title.textContent = "積立シミュレーター";
+  $view.innerHTML = `<div class="card calc">
+    <label>毎月の積立額（円）</label><input id="c_m" type="text" inputmode="numeric" value="10000">
+    <label>最初に入れるお金（円）</label><input id="c_s" type="text" inputmode="numeric" value="0">
+    <label>想定する年利（%）　※実際の値動きは毎年ブレます</label><input id="c_r" type="text" inputmode="decimal" value="5">
+    <label>年数</label><input id="c_y" type="text" inputmode="numeric" value="30">
+    <label>信託報酬（年 %）</label><input id="c_f" type="text" inputmode="decimal" value="0.1">
+    <div id="c_out" style="margin-top:14px"></div></div>
+    <p class="note">これは「毎年同じ利回りで増えたら」という計算です。実際には上がる年も下がる年もあり、元本割れすることもあります。税金は考えていません。</p>`;
+  document.querySelectorAll(".calc input").forEach(el => el.oninput = runCalc);
+  runCalc();
+}
+function runCalc() {
+  const v = id => parseNum(document.getElementById(id).value) || 0;
+  const m = v("c_m"), s = v("c_s"), r = (v("c_r") - v("c_f")) / 100, y = Math.min(Math.max(Math.round(v("c_y")), 1), 60);
+  const mr = Math.pow(1 + r, 1 / 12) - 1;  // 月あたりの利回り
+  let bal = s, rows = [];
+  for (let k = 1; k <= y * 12; k++) {
+    bal = bal * (1 + mr) + m;
+    if (k % 12 === 0 && ([1, 5, 10, 15, 20, 25, 30, 40, 50, 60].includes(k / 12) || k / 12 === y)) rows.push([k / 12, s + m * k, bal]);
+  }
+  const yen = x => Math.round(x).toLocaleString("ja-JP") + "円";
+  const last = rows[rows.length - 1];
+  document.getElementById("c_out").innerHTML = `<div class="progress">${y}年後の金額（手数料を引いた年${(r * 100).toFixed(2)}%で計算）</div>
+    <div class="result-big">${yen(last[2])}</div>
+    <div class="progress" style="text-align:center">出したお金 ${yen(last[1])}　／　増えた分 ${yen(last[2] - last[1])}</div>
+    <div class="chart">${rows.map(([a, b, c]) => `<div class="col" title="${a}年：${yen(c)}"><div class="stack" style="height:${(c / last[2] * 100).toFixed(1)}%"><i style="height:${(Math.min(b, c) / c * 100).toFixed(1)}%"></i></div><span>${a}</span></div>`).join("")}</div>
+    <div class="progress" style="text-align:center"><span class="lg lg-a"></span>出したお金　<span class="lg lg-b"></span>増えた分</div>
+    <table><tr><th>年</th><th>出したお金</th><th>金額</th></tr>${rows.map(([a, b, c]) => `<tr><td>${a}年</td><td>${yen(b)}</td><td>${yen(c)}</td></tr>`).join("")}</table>`;
+}
+
+// ───────── 株数の計算機（資金管理の単元の計算を道具にしたもの） ─────────
+function sizer() {
+  $title.textContent = "株数の計算機";
+  $view.innerHTML = `<div class="card calc">
+    <label>投資に使う資金（円）</label><input id="s_cap" type="text" inputmode="numeric" value="1000000">
+    <label>1回で失ってよい割合（%）　※エルダーの2%ルールなら 2</label><input id="s_pct" type="text" inputmode="decimal" value="2">
+    <label>買う値段（円）</label><input id="s_buy" type="text" inputmode="decimal" value="1000">
+    <label>損切りする値段（円）</label><input id="s_stop" type="text" inputmode="decimal" value="950">
+    <label>売買の単位（株）　※日本株はふつう 100</label><input id="s_lot" type="text" inputmode="numeric" value="100">
+    <div id="s_out" style="margin-top:14px"></div></div>
+    <p class="note">急落やギャップダウン、ストップ安では、損切りの値段より安くしか売れないことがあり、予定の損より大きくなることがあります。手数料も別にかかります。いくつもの銘柄を同時に持つときは、全部の予定の損を足して考えます。</p>`;
+  document.querySelectorAll(".calc input").forEach(el => el.oninput = runSizer);
+  runSizer();
+}
+function runSizer() {
+  const v = id => parseNum(document.getElementById(id).value) || 0;
+  const cap = v("s_cap"), pct = v("s_pct"), buy = v("s_buy"), stop = v("s_stop"), lot = Math.max(1, Math.round(v("s_lot")));
+  const yen = x => Math.round(x).toLocaleString("ja-JP") + "円";
+  const out = document.getElementById("s_out");
+  if (!(buy > stop && stop > 0)) { out.innerHTML = `<div class="fb ng">損切りの値段は、買う値段より低くしてください。</div>`; return; }
+  const risk = cap * pct / 100, per = buy - stop;
+  const raw = Math.floor(risk / per);
+  let n = Math.floor(raw / lot) * lot;
+  const afford = Math.floor(cap / buy / lot) * lot;  // 資金で買える上限
+  const capped = n > afford;
+  if (capped) n = afford;
+  out.innerHTML = `<div class="progress">失ってよい額 ${yen(risk)}　／　1株あたりの損 ${yen(per)}（${(per / buy * 100).toFixed(1)}%）</div>
+    <div class="result-big">${n.toLocaleString("ja-JP")}株</div>
+    <table><tr><td>計算上の株数</td><td>${raw.toLocaleString("ja-JP")}株</td></tr>
+      <tr><td>${lot}株単位に切り捨て</td><td>${(Math.floor(raw / lot) * lot).toLocaleString("ja-JP")}株</td></tr>
+      <tr><td>必要なお金</td><td>${yen(n * buy)}</td></tr>
+      <tr><td>損切りしたときの予定の損</td><td>${yen(n * per)}（資金の${cap ? (n * per / cap * 100).toFixed(2) : 0}%）</td></tr></table>
+    ${capped ? `<div class="fb ng">資金で買える量（${afford.toLocaleString("ja-JP")}株）が上限です。</div>` : ""}
+    ${n === 0 ? `<div class="fb ng">この条件では1単位も買えません。損切りの幅が広すぎるか、資金に対して株価が高すぎます。</div>` : ""}`;
+}
+
+// ───────── 設定・バックアップ ─────────
+function settings() {
+  $title.textContent = "設定・バックアップ";
+  $view.innerHTML = `<div class="card"><b>記録のバックアップ</b><p style="font-size:14px;color:var(--sub)">記録はこの端末のブラウザに保存されています。機種変更のときは、書き出したファイルを新しい端末で読み込みます。</p>
+    <button class="btn sub" onclick="exportData()">記録をファイルに書き出す</button>
+    <button class="btn sub" onclick="document.getElementById('imp').click()">ファイルから読み込む</button>
+    <input id="imp" type="file" accept="application/json" hidden onchange="importData(this.files[0])"></div>
+    <div class="card"><b>記録を消す</b><button class="btn" style="background:var(--ng)" onclick="resetData()">すべての記録を消す</button></div>`;
+}
+function exportData() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: "application/json" }));
+  a.download = "toshi-manabi-" + today() + ".json"; a.click();
+}
+function importData(f) {
+  if (!f) return;
+  f.text().then(t => {
+    try { const d = JSON.parse(t); if (!d.units || !d.review) throw 0; state = Object.assign({ units: {}, review: {}, levels: {} }, d, { syncUid: state.syncUid }); save(); alert("読み込みました。"); go("home"); }
+    catch { alert("このファイルは読み込めませんでした。"); }
+  });
+}
+function resetData() {
+  if (!confirm("合格の記録と復習の予定がすべて消えます。よろしいですか？" + (window.Cloud && Cloud.user ? "\n⚠ ログイン中なので、クラウドの記録も消えます。" : ""))) return;
+  state = { units: {}, review: {}, levels: {}, updatedAt: 0 }; save(); go("home");
+}
+
+go("home");
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+</script>
+<script type="module" src="cloud.js"></script>
+</body>
+</html>
