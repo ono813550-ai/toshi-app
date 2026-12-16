@@ -43,7 +43,14 @@
   .chart .stack i { display:block; background:var(--main); }
   .lg { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 8px; vertical-align:middle; }
   .lg-a { background:var(--main); } .lg-b { background:#f0a35e; }
-  .explain p { margin:0 0 12px; }
+  .explain p { margin:0 0 14px; line-height:1.9; }
+  .chap { font-size:12.5px; color:var(--sub); letter-spacing:.05em; }
+  .unit-title { margin:2px 0 12px; font-size:22px; line-height:1.4; border-bottom:3px solid var(--main); padding-bottom:8px; }
+  .lead { background:#f6f2e8; border-radius:10px; padding:12px 14px; margin:0 0 16px; line-height:1.9; }
+  .lead b.lh { display:block; color:#8a6a2a; font-size:13px; margin-bottom:4px; }
+  .points { border:2px solid var(--main); border-radius:12px; padding:12px 14px; margin:18px 0 6px; background:var(--main-l); }
+  .points b.ph { display:block; color:var(--main); margin-bottom:6px; }
+  .points ol { margin:0; padding-left:22px; line-height:1.8; } .points li { margin:4px 0; }
   .fig { margin:14px 0; padding:10px; border:1px solid #e3e8ec; border-radius:10px; background:#fff; }
   .fig figcaption { font-weight:bold; font-size:14px; margin-bottom:6px; }
   .fig-svg { width:100%; height:auto; display:block; }
@@ -95,6 +102,7 @@
 <script src="firebase-config.js"></script>
 <script src="figs.js"></script>
 <script src="figs-data.js"></script>
+<script src="guide-data.js"></script>
 <script>
 // ───────── 記録（この端末のブラウザに保存） ─────────
 // state.units[単元ID] = { best: 最高の正答率(0〜1), passed: 合格したか, tries: 回数 }
@@ -254,7 +262,12 @@ function explainWithFigs(u) {
 function unit(id) {
   const u = UNITS.find(x => x.id === id);
   $title.textContent = "単元" + unitNo(u);
-  let h = `<div class="card"><h2 style="margin-top:0">${esc(u.title)}</h2><div class="explain">${explainWithFigs(u)}</div></div>`;
+  const g = (window.GUIDE && window.GUIDE[u.id]) || {}, lv = (typeof LEVELS !== "undefined" && LEVELS.find(l => l.id === u.level)) || null;
+  let h = `<div class="card"><div class="chap">${lv ? esc(lv.title.split("　")[0]) + "　" : ""}単元${unitNo(u)}</div><h2 class="unit-title">${esc(u.title)}</h2>`
+    + (g.lead ? `<div class="lead"><b class="lh">はじめに</b>${g.lead}</div>` : "")
+    + `<div class="explain">${explainWithFigs(u)}</div>`
+    + (g.points ? `<div class="points"><b class="ph">✔ この単元のポイント</b><ol>${g.points.map(p => `<li>${p}</li>`).join("")}</ol></div>` : "")
+    + `</div>`;
   if (u.examples) h += `<h2>例</h2>` + u.examples.map(([a, b]) => `<div class="ex"><b>${a}</b><br>${b}</div>`).join("");
   if (u.terms) h += `<h2>ことば</h2><div class="card">` + u.terms.map(([a, b]) => `<div class="term"><b>${a}</b>${b}</div>`).join("") + `</div>`;
   h += `<button class="btn" onclick="go('quiz',{unit:'${id}'})">問題を解く（${u.questions.length}問・8割で合格）</button>`;

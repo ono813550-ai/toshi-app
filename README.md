@@ -8,6 +8,7 @@
 - 記録：ブラウザの localStorage（キー `toshi-manabi-v1`）。Google でログインすると Firestore の `toshi_users/{uid}` にも保存し、スマホとパソコンで同じ記録を使える（`cloud.js`・`firebase-config.js`。英語アプリと同じ作り）。Firebase は英語アプリと同じプロジェクト `eigo-app-b1605` を使い、保存場所だけ分けている。Firestore のルールは `firestore.rules`（英語アプリの `users` と投資アプリの `toshi_users`。どちらも本人だけ読み書きできる）。ルールを変えるときは英語アプリの分を消さないこと。
 - 公開先：https://ono813550-ai.github.io/toshi-app/ （GitHub Pages。リポジトリ ono813550-ai/toshi-app の main をそのまま公開。直したら commit して push すると1〜2分で反映。sw.js の CACHE の番号も上げる）。
 - 図・表・グラフ：全60単元に1つ以上（`figs.js` が描く部品、`figs-data.js` が単元ごとの中身）。チャートは本物と同じ形のローソク足を架空の値動きで描き、決算書（PL・BS・CF・決算短信）は実物の書式をまねた架空の会社の見本。実在の会社のチャートや決算書の画像は権利の問題があるので載せない。
+- 本のような作り：各単元の最初に「はじめに」（なぜ大事か・身近なたとえ）、最後に「この単元のポイント」（3つの要点）を出す（`guide-data.js`）。
 - 確かめ方：このフォルダで `python -m http.server 8772` を動かし、http://localhost:8772/ を開く。
 
 ## 注意
