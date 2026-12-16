@@ -44,6 +44,22 @@
   .lg { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 8px; vertical-align:middle; }
   .lg-a { background:var(--main); } .lg-b { background:#f0a35e; }
   .explain p { margin:0 0 12px; }
+  .fig { margin:14px 0; padding:10px; border:1px solid #e3e8ec; border-radius:10px; background:#fff; }
+  .fig figcaption { font-weight:bold; font-size:14px; margin-bottom:6px; }
+  .fig-svg { width:100%; height:auto; display:block; }
+  .fig-legend { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--sub); margin-top:4px; }
+  .fig-legend i { display:inline-block; width:12px; height:10px; margin-right:4px; vertical-align:middle; }
+  .fig-note { font-size:12.5px; color:var(--sub); margin-top:6px; line-height:1.6; }
+  .fig-tablewrap { overflow-x:auto; }
+  .fig-table { border-collapse:collapse; width:100%; font-size:13px; }
+  .fig-table th, .fig-table td { border:1px solid #dfe5ea; padding:6px; vertical-align:top; text-align:left; }
+  .fig-table th { background:#eef3f7; }
+  .fig-table td.n { text-align:right; white-space:nowrap; }
+  .fig-table.center td, .fig-table.center th { text-align:center; }
+  .fig-table tr.bold td { font-weight:bold; } .fig-table tr.hl td { background:#fff6d9; } .fig-table tr.mid td { background:#eef3f7; }
+  .fig-table.doc { font-family:"Yu Mincho","Hiragino Mincho ProN",serif; }
+  .doc-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; border-bottom:2px solid #333; padding-bottom:4px; margin-bottom:6px; font-family:"Yu Mincho","Hiragino Mincho ProN",serif; }
+  .doc-head span { font-size:12px; color:var(--sub); }
   .term { border-left:4px solid var(--main); padding:4px 10px; margin:8px 0; background:var(--main-l); border-radius:0 8px 8px 0; }
   .term b { display:block; }
   .ex { background:#fffbe8; border:1px solid #f0e2a8; border-radius:10px; padding:10px 12px; margin:8px 0; }
@@ -77,6 +93,8 @@
 
 <script src="data.js"></script>
 <script src="firebase-config.js"></script>
+<script src="figs.js"></script>
+<script src="figs-data.js"></script>
 <script>
 // ───────── 記録（この端末のブラウザに保存） ─────────
 // state.units[単元ID] = { best: 最高の正答率(0〜1), passed: 合格したか, tries: 回数 }
@@ -228,10 +246,15 @@ function home() {
   bindAccount();
 }
 
+// 本文の段落のあいだに図を入れる（after がなければ最後）
+function explainWithFigs(u) {
+  const figs = (window.FIGS && window.FIGS[u.id]) || [], last = u.explain.length - 1;
+  return u.explain.map((p, i) => `<p>${p}</p>` + figs.filter(f => (f.after ?? last) === i).map(f => window.renderFig(f)).join("")).join("");
+}
 function unit(id) {
   const u = UNITS.find(x => x.id === id);
   $title.textContent = "単元" + unitNo(u);
-  let h = `<div class="card"><h2 style="margin-top:0">${esc(u.title)}</h2><div class="explain">${u.explain.map(p => `<p>${p}</p>`).join("")}</div></div>`;
+  let h = `<div class="card"><h2 style="margin-top:0">${esc(u.title)}</h2><div class="explain">${explainWithFigs(u)}</div></div>`;
   if (u.examples) h += `<h2>例</h2>` + u.examples.map(([a, b]) => `<div class="ex"><b>${a}</b><br>${b}</div>`).join("");
   if (u.terms) h += `<h2>ことば</h2><div class="card">` + u.terms.map(([a, b]) => `<div class="term"><b>${a}</b>${b}</div>`).join("") + `</div>`;
   h += `<button class="btn" onclick="go('quiz',{unit:'${id}'})">問題を解く（${u.questions.length}問・8割で合格）</button>`;
